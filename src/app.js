@@ -35,7 +35,7 @@ export default class App extends React.Component {
                 });
             })
             .catch((err) => {
-                console.log("CATCH in app.js in get /user:", err);
+                console.error("CATCH in app.js in get /user:", err);
             });
     }
 

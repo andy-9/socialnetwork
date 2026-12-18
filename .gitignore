@@ -1,5 +1,9 @@
 node_modules
+uploads/
 .DS_Store
 secrets.json
+secrets.js
+.env
+.env.*
 .idea/
 *.iml

@@ -17,7 +17,7 @@ module.exports.registerUser = (first, last, email, password) => {
             return result.rows[0].id;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in registerUser:", err);
+            console.error("CATCH in db.js in registerUser:", err);
         });
 };
 
@@ -35,7 +35,7 @@ module.exports.getHashByEmail = (email) => {
             return result.rows[0];
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getHashByEmail:", err);
+            console.error("CATCH in db.js in getHashByEmail:", err);
         });
 };
 
@@ -52,7 +52,7 @@ module.exports.getUserInfo = (id) => {
             return result.rows[0];
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getUserInfo:", err);
+            console.error("CATCH in db.js in getUserInfo:", err);
         });
 };
 
@@ -91,7 +91,7 @@ module.exports.addSecretCode = (email, code) => {
             return result.rows[0];
         })
         .catch((err) => {
-            console.log("CATCH in db.js in addSecretCode:", err);
+            console.error("CATCH in db.js in addSecretCode:", err);
         });
 };
 
@@ -110,7 +110,7 @@ module.exports.getSecretCode = (email) => {
             return result.rows[0].code;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getSecretCode:", err);
+            console.error("CATCH in db.js in getSecretCode:", err);
         });
 };
 
@@ -123,7 +123,7 @@ module.exports.updatePassword = (email, password) => {
             [email, password]
         )
         .catch((err) => {
-            console.log("CATCH in db.js in updatePassword:", err);
+            console.error("CATCH in db.js in updatePassword:", err);
         });
 };
 
@@ -143,7 +143,7 @@ module.exports.getRecentUsers = (id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getRecentUsers:", err);
+            console.error("CATCH in db.js in getRecentUsers:", err);
         });
 };
 
@@ -161,7 +161,7 @@ module.exports.getMatchingUsersFirst = (val) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getMatchingUsersFirst:", err);
+            console.error("CATCH in db.js in getMatchingUsersFirst:", err);
         });
 };
 
@@ -179,7 +179,7 @@ module.exports.getMatchingUsersLast = (val) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getMatchingUsersLast:", err);
+            console.error("CATCH in db.js in getMatchingUsersLast:", err);
         });
 };
 
@@ -197,7 +197,7 @@ module.exports.areUsersFriends = (receiver_id, sender_id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in areUsersFriends:", err);
+            console.error("CATCH in db.js in areUsersFriends:", err);
         });
 };
 
@@ -213,7 +213,7 @@ module.exports.friendshipRequest = (sender_id, receiver_id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in areUsersFriends:", err);
+            console.error("CATCH in db.js in areUsersFriends:", err);
         });
 };
 
@@ -231,7 +231,7 @@ module.exports.acceptFriendship = (receiver_id, sender_id) => {
             return result.rows[0];
         })
         .catch((err) => {
-            console.log("CATCH in db.js in acceptFriendship:", err);
+            console.error("CATCH in db.js in acceptFriendship:", err);
         });
 };
 
@@ -247,7 +247,7 @@ module.exports.deleteFriendship = (receiver_id, sender_id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in deleteFriendship:", err);
+            console.error("CATCH in db.js in deleteFriendship:", err);
         });
 };
 
@@ -268,7 +268,7 @@ module.exports.myFriendsAndWannabes = (id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in myFriendsAndWannabes:", err);
+            console.error("CATCH in db.js in myFriendsAndWannabes:", err);
         });
 };
 
@@ -296,7 +296,7 @@ module.exports.getFriendsInfo = (receiver_id, sender_id) => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getFriendsInfo:", err);
+            console.error("CATCH in db.js in getFriendsInfo:", err);
         });
 };
 
@@ -316,7 +316,7 @@ module.exports.getLastTenMessages = () => {
             return result.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in getLastTenMessages:", err);
+            console.error("CATCH in db.js in getLastTenMessages:", err);
         });
 };
 
@@ -341,6 +341,6 @@ module.exports.insertChatMessage = (text, user_id) => {
             return res.rows;
         })
         .catch((err) => {
-            console.log("CATCH in db.js in insertChatMessage:", err);
+            console.error("CATCH in db.js in insertChatMessage:", err);
         });
 };

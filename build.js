@@ -9,6 +9,9 @@ const conf = {
     performance: {
         hints: false,
     },
+    watchOptions: {
+        aggregateTimeout: 300,
+    },
     mode: require.main == module ? "production" : "development",
     optimization:
         require.main == module
@@ -40,9 +43,6 @@ if (require.main == module) {
     });
 } else {
     module.exports = require("webpack-dev-middleware")(webpack(conf), {
-        watchOptions: {
-            aggregateTimeout: 300,
-        },
         publicPath: "/",
     });
 }

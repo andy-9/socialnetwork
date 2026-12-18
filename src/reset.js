@@ -44,7 +44,7 @@ export default class ResetPassword extends React.Component {
                     error: true,
                     falseEmail: false,
                 });
-                console.log("CATCH in post /reset in submitEmail():", err);
+                console.error("CATCH in post /reset in submitEmail():", err);
             });
     }
 
@@ -92,7 +92,7 @@ export default class ResetPassword extends React.Component {
                     falseCode: false,
                     errorConfirmPassword: false,
                 });
-                console.log(
+                console.error(
                     "CATCH in post /reset in submitCodeAndPassword():",
                     err
                 );

@@ -9,11 +9,9 @@ export default function FindPeople() {
     const [justJoined, setJustJoined] = useState(true);
 
     useEffect(() => {
-        console.log("findpeople.js, useEffect for /api/users runs");
         let abort;
         (async () => {
             const { data } = await axios.get("/api/users");
-            console.log("findpeople.js, data from /api/users:", data);
             if (!abort) {
                 setUsers(data);
             }
@@ -24,10 +22,6 @@ export default function FindPeople() {
     }, []);
 
     useEffect(() => {
-        console.log("findpeople.js, useEffect for /search-users/:find runs");
-        console.log("find:", find);
-        console.log("find 2:", `/search-users/${find}`);
-
         let abort;
 
         (async () => {
@@ -36,7 +30,6 @@ export default function FindPeople() {
                 return;
             }
             const { data } = await axios.get(`/search-users/${find}`);
-            console.log("findpeople.js, data from /search-users/:find:", data);
             if (!abort) {
                 setUsers(data);
             }

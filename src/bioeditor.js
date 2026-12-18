@@ -45,7 +45,7 @@ export default class BioEditor extends React.Component {
                 each.props.updateBio(data.userBio.bio);
             })
             .catch((err) => {
-                console.log("CATCH in bioeditor.js in axios.post /bio:", err);
+                console.error("CATCH in bioeditor.js in axios.post /bio:", err);
             });
     }
 

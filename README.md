@@ -36,7 +36,7 @@ The app supports the full user flow from anonymous visitor to logged-in communit
 
 ### Backend
 
-- Node.js 24
+- Node.js 22
 - Express 4
 - Socket.IO 4
 - PostgreSQL via `spiced-pg`
@@ -54,7 +54,7 @@ The app supports the full user flow from anonymous visitor to logged-in communit
 
 This repository has been refreshed to run on a current Node toolchain:
 
-- Upgraded the project to target **Node.js 24**
+- The project targets **Node.js 22**, matching the Uberspace runtime
 - Updated the npm dependency set and lockfile
 - Migrated the frontend bootstrap to **React 18** with `createRoot`
 - Added an explicit `socket.io-client` dependency
@@ -67,8 +67,8 @@ This repository has been refreshed to run on a current Node toolchain:
 
 ## Requirements
 
-- Node.js **24.x**
-- npm **11+**
+- Node.js **22.x** (see `.nvmrc`)
+- npm bundled with Node.js 22 (10.x)
 - PostgreSQL
 - An AWS account and configured credentials if you want profile uploads and password reset emails to work end-to-end
 
@@ -78,13 +78,13 @@ The app reads secrets from environment variables in production. For local develo
 
 ### Required environment variables
 
-| Variable | Purpose |
-| --- | --- |
+| Variable       | Purpose                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `DATABASE_URL` | PostgreSQL connection string. If omitted, the app falls back to `postgres:postgres:postgres@localhost:5432/socialnetwork` as defined in `db.js`. |
-| `AWS_KEY` | AWS access key for S3 and SES |
-| `AWS_SECRET` | AWS secret access key for S3 and SES |
-| `PORT` | Optional Express port. Defaults to `8080` |
-| `NODE_ENV` | Optional runtime mode. Development defaults to proxying `bundle.js`; production serves the generated bundle directly |
+| `AWS_KEY`      | AWS access key for S3 and SES                                                                                                                    |
+| `AWS_SECRET`   | AWS secret access key for S3 and SES                                                                                                             |
+| `PORT`         | Optional Express port. Defaults to `8083`                                                                                                        |
+| `NODE_ENV`     | Optional runtime mode. Development defaults to proxying `bundle.js`; production serves the generated bundle directly                             |
 
 ### Optional local `secrets.js`
 
@@ -151,31 +151,44 @@ npm run build
 
 This writes `bundle.js` in the project root for production-style serving.
 
-### 2. Start the server
+### 2. Start the server (recommended local setup)
 
-```powershell
-npm start
+Start the server in production mode on port `8083`:
+
+```bash
+npm run build
+NODE_ENV=production PORT=8083 npm start
 ```
 
-The app runs on:
+Open the welcome page at:
 
-- `http://localhost:8080`
+- <http://localhost:8083/welcome>
 
-### Development behavior
-
-When `NODE_ENV` is not set to `production`, the server expects `bundle.js` requests to be served through the webpack dev middleware target at `http://localhost:8081`.
-
-If you want the simplest local run without a separate dev bundle server, you can:
-
-1. run `npm run build`
-2. start the app with `NODE_ENV=production`
-
-Example in PowerShell:
+In PowerShell, set the environment variables before starting the server:
 
 ```powershell
 $env:NODE_ENV="production"
+$env:PORT="8083"
 npm start
 ```
+
+### Development behavior
+
+The welcome page is rendered by the client bundle. When `NODE_ENV` is not set to `production`, the server proxies `/bundle.js` to `http://localhost:8081`. If nothing is listening there, the bundle request fails and the page can appear blank.
+
+For development mode, run the bundle server and app in separate terminals:
+
+```bash
+node bundle-server.js
+```
+
+```bash
+PORT=8083 npm start
+```
+
+That `PORT=8083` syntax is for Bash/WSL. In PowerShell, use `$env:PORT="8083"` before `npm start` instead. The production-mode command above is also shown in both shell formats.
+
+For the simplest setup, use the production-mode command above instead; it serves the built `bundle.js` directly and does not need the separate bundle server.
 
 ## Running locally step by step
 
@@ -185,8 +198,8 @@ These are the most reliable local steps on Windows.
 
 Make sure you have:
 
-1. Node.js 24.x
-2. npm 11 or newer
+1. Node.js 22.x
+2. npm bundled with Node.js 22
 3. PostgreSQL installed and running
 4. Optional: `psql` on your PATH for easier database setup
 
@@ -249,29 +262,32 @@ npm run build
 
 ```powershell
 $env:NODE_ENV="production"
+$env:PORT="8083"
 npm start
 ```
 
-Then open:
+Then open the welcome page:
 
 ```text
-http://localhost:8080
+http://localhost:8083/welcome
 ```
 
 ### 9. Optional: run with a separate development bundle server
 
-The server code treats non-production mode differently and proxies `/bundle.js` to `http://localhost:8081`.
+The server code treats non-production mode differently and proxies `/bundle.js` to `http://localhost:8081`. If that bundle server is not running, the welcome page can appear blank because the client bundle does not load.
 
-That means if you run:
+To use this mode, run the bundle server in one terminal:
 
 ```powershell
-npm start
+node bundle-server.js
 ```
 
-without `NODE_ENV=production`, you also need something serving the webpack bundle on port `8081`. This repository does not currently expose a dedicated npm script for that workflow, so the simplest supported local path is:
+Then run the app in another terminal:
 
-1. build the bundle with `npm run build`
-2. run the app with `NODE_ENV=production`
+```powershell
+$env:PORT="8083"
+npm start
+```
 
 ### 10. Run tests
 
@@ -287,18 +303,70 @@ Run the Jest test suite with:
 npm test
 ```
 
+## GitHub Actions
+
+GitHub Actions runs on pushes and pull requests to `main`. The CI job uses Node.js 22 to install from the lockfile, check JavaScript syntax, build the client bundle, run Jest, and audit production dependencies. CodeQL, dependency review, and weekly Dependabot updates are also configured.
+
+The Uberspace deploy job is intentionally opt-in until the server is ready. Once the setup below is complete, set the repository Actions variable `UBERSPACE_DEPLOY_ENABLED` to `true` to deploy on pushes to `main` (and when manually run from `main`).
+
+## Uberspace deployment setup
+
+The workflow expects the Uberspace account `andy` on `leo.uberspace.de` by default, with the application at `/home/andy/code/socialnetwork`, service name `socialnetwork`, and app port `8083`. Change these under **Settings → Secrets and variables → Actions → Variables** if your account, server, or chosen port differs:
+
+| Variable             | Default                         |
+| -------------------- | ------------------------------- |
+| `UBERSPACE_HOST`     | `leo.uberspace.de`              |
+| `UBERSPACE_USER`     | `andy`                          |
+| `UBERSPACE_PORT`     | `22` (SSH port)                 |
+| `UBERSPACE_PATH`     | `/home/andy/code/socialnetwork` |
+| `UBERSPACE_SERVICE`  | `socialnetwork`                 |
+| `UBERSPACE_APP_PORT` | `8083`                          |
+
+Before enabling deployments, prepare Uberspace once:
+
+1. Select Node 22: `uberspace tools version use node 22`.
+2. Ensure PostgreSQL is running and create a database for this app. Apply `sql/users.sql` and then `sql/chat.sql` to the **new/empty** database. Both scripts drop and recreate their tables, so do not rerun them on a database with data you want to keep.
+3. Create `/home/andy/code/socialnetwork`, then place an initial copy of the app there (for example, `git clone https://github.com/andy-9/socialnetwork.git /home/andy/code/socialnetwork` followed by `cd ~/code/socialnetwork && npm ci --omit=dev`). This initial copy is needed before the Supervisor service can start; subsequent updates are handled by GitHub Actions.
+4. Create `~/etc/services.d/socialnetwork.ini` for the Supervisor service. For example (replace the database URL with the actual credentials and connection details):
+
+    ```ini
+    [program:socialnetwork]
+    directory=/home/andy/code/socialnetwork
+    command=npm start
+    autostart=true
+    autorestart=true
+    environment=NODE_ENV="production",PORT="8083",DATABASE_URL="postgres://DB_USER:DB_PASSWORD@localhost:5432/socialnetwork"
+    ```
+
+    Add `AWS_KEY` and `AWS_SECRET` to the `environment` line if profile uploads and password-reset emails should work. Keep credentials on the server; do not commit them, and protect the service file with `chmod 600 ~/etc/services.d/socialnetwork.ini`. Activate the service with `supervisorctl reread` and `supervisorctl update`, and verify it is running with `supervisorctl status socialnetwork`.
+
+5. Configure the web backend to forward your chosen domain/path to port `8083`, for example `uberspace web backend set / --http --port 8083` for the default domain root. The app uses Socket.IO, which Uberspace web backends support.
+6. Add a dedicated SSH public key to the Uberspace account's `authorized_keys`. Store the matching private key as the GitHub repository Actions secret `UBERSPACE_SSH_KEY`. For example:
+
+    ```sh
+    ssh-keygen -t ed25519 -C "github-actions-socialnetwork" -f ~/.ssh/uberspace_socialnetwork -N ""
+    ssh-copy-id -i ~/.ssh/uberspace_socialnetwork.pub andy@leo.uberspace.de
+    gh secret set UBERSPACE_SSH_KEY --repo andy-9/socialnetwork < ~/.ssh/uberspace_socialnetwork
+    ```
+
+7. Once the initial app copy, database, Supervisor service, web backend, and GitHub key are ready, set `UBERSPACE_DEPLOY_ENABLED=true`. Each deployment syncs the built bundle, installs production dependencies, creates `uploads/`, restarts (or starts) the service, and checks that `/welcome` responds on the configured app port.
+
+The deployment excludes `.env`, `secrets.js`, `secrets.json`, `uploads/`, and `node_modules/` from syncing so server credentials and uploaded files are not overwritten. The workflow loads the Node selection from the Uberspace shell profile for its non-interactive SSH command.
+
+If you override `UBERSPACE_APP_PORT`, also change `PORT` in the Supervisor service environment to the same value.
+
 ## Project structure
 
-| Path | Responsibility |
-| --- | --- |
+| Path       | Responsibility                                                                   |
+| ---------- | -------------------------------------------------------------------------------- |
 | `index.js` | Express server, API routes, session setup, CSRF protection, and Socket.IO wiring |
-| `src\` | React application, Redux logic, and UI components |
-| `db.js` | PostgreSQL queries |
-| `s3.js` | S3 upload middleware |
-| `ses.js` | SES email sender |
-| `sql\` | Database schema and seed SQL |
-| `public\` | Static assets |
-| `build.js` | Webpack build and middleware configuration |
+| `src\`     | React application, Redux logic, and UI components                                |
+| `db.js`    | PostgreSQL queries                                                               |
+| `s3.js`    | S3 upload middleware                                                             |
+| `ses.js`   | SES email sender                                                                 |
+| `sql\`     | Database schema and seed SQL                                                     |
+| `public\`  | Static assets                                                                    |
+| `build.js` | Webpack build and middleware configuration                                       |
 
 ## Notes
 

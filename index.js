@@ -61,7 +61,7 @@ if (process.env.NODE_ENV != "production") {
         "/bundle.js",
         require("http-proxy-middleware").createProxyMiddleware({
             target: "http://localhost:8081/",
-        })
+        }),
     );
 } else {
     app.use("/bundle.js", (req, res) => res.sendFile(`${__dirname}/bundle.js`));
@@ -114,7 +114,7 @@ app.post("/register", (req, res) => {
                 })
                 .catch((err) => {
                     res.json({ success: false, error: true });
-                    console.log("CATCH in index.js in post /register:", err);
+                    console.error("CATCH in index.js in post /register:", err);
                 });
     } else {
         res.json({ success: false, error: true });
@@ -160,7 +160,7 @@ app.post("/login", (req, res) => {
                     success: false,
                     error: true,
                 });
-                console.log("CATCH in index.js in post /login:", err);
+                console.error("CATCH in index.js in post /login:", err);
             });
     } else {
         res.json({
@@ -177,7 +177,7 @@ app.get("/user", (req, res) => {
             res.json(result);
         })
         .catch((err) => {
-            console.log("CATCH in index.js in get /user:", err);
+            console.error("CATCH in index.js in get /user:", err);
         });
 });
 
@@ -198,7 +198,7 @@ app.post("/imgupload", uploader.single("file"), s3.upload, (req, res) => {
                 res.json({
                     success: false,
                 });
-                console.log("CATCH in post /imgupload to database", err);
+                console.error("CATCH in post /imgupload to database", err);
             });
     } else {
         res.json({
@@ -218,7 +218,7 @@ app.post("/bio", (req, res) => {
         })
         .catch((err) => {
             res.json({ success: false });
-            console.log("CATCH in post /bio to database", err);
+            console.error("CATCH in post /bio to database", err);
         });
 });
 
@@ -240,7 +240,7 @@ app.post("/password/reset/start", (req, res) => {
                             ses.sendEmail(
                                 email,
                                 "Your reset code",
-                                `Your reset code is ${secretCode}. It is valid for 10 minutes.`
+                                `Your reset code is ${secretCode}. It is valid for 10 minutes.`,
                             );
                         })
                         .then(() => {
@@ -248,9 +248,9 @@ app.post("/password/reset/start", (req, res) => {
                         })
                         .catch((err) => {
                             res.json({ success: false, error: true });
-                            console.log(
+                            console.error(
                                 "CATCH in index.js /reset/start addSecretCode:",
-                                err
+                                err,
                             );
                         });
                 } else {
@@ -262,9 +262,9 @@ app.post("/password/reset/start", (req, res) => {
             })
             .catch((err) => {
                 res.json({ success: false, falseEmail: true });
-                console.log(
+                console.error(
                     "CATCH in index.js /reset/start getHashByEmail, mail-address not in database",
-                    err
+                    err,
                 );
             });
     } else {
@@ -296,16 +296,16 @@ app.post("/password/reset/verify", (req, res) => {
                                             success: false,
                                             error: true,
                                         });
-                                        console.log(
+                                        console.error(
                                             "CATCH in index.js /reset/verify updatePassword, comparing codes successful, but update didn't work",
-                                            err
+                                            err,
                                         );
                                     });
                             })
                             .catch((err) => {
-                                console.log(
+                                console.error(
                                     "CATCH in index.js /reset/verify hash(password)",
-                                    err
+                                    err,
                                 );
                             });
                     } else {
@@ -317,9 +317,9 @@ app.post("/password/reset/verify", (req, res) => {
                 })
                 .catch((err) => {
                     res.json({ success: false, error: true });
-                    console.log(
+                    console.error(
                         "CATCH in index.js /reset/verify getSecretCode:",
-                        err
+                        err,
                     );
                 });
     } else if (!code) {
@@ -336,7 +336,7 @@ app.get("/api/users", (req, res) => {
             res.json(data);
         })
         .catch((err) => {
-            console.log("CATCH in index.js /api/users getRecentUsers", err);
+            console.error("CATCH in index.js /api/users getRecentUsers", err);
         });
 });
 
@@ -357,7 +357,7 @@ app.get("/search-users/:find", (req, res) => {
             res.json(arr);
         })
         .catch((err) => {
-            console.log("CATCH in index.js /api/users getMatchingUsers", err);
+            console.error("CATCH in index.js /api/users getMatchingUsers", err);
         });
 });
 
@@ -375,7 +375,7 @@ app.get("/api/user/:id", (req, res) => {
         })
         .catch((err) => {
             res.json({ isLoggedInUser: true });
-            console.log("CATCH in index.js /api/user/:id getUserInfo", err);
+            console.error("CATCH in index.js /api/user/:id getUserInfo", err);
         });
 });
 
@@ -390,16 +390,16 @@ app.get("/api/friends-of-friends/:id", (req, res) => {
                     res.json(result);
                 })
                 .catch((err) => {
-                    console.log(
+                    console.error(
                         "CATCH in index.js /api/friends-of-friends/:id getFriendsInfo:",
-                        err
+                        err,
                     );
                 });
         })
         .catch((err) => {
-            console.log(
+            console.error(
                 "CATCH in index.js /api/friends-of-friends/:id areUsersFriends:",
-                err
+                err,
             );
         });
 });
@@ -422,7 +422,7 @@ app.get("/friendshipstatus/:otherUserId", (req, res) => {
             }
         })
         .catch((err) => {
-            console.log("CATCH in index.js areUsersFriends", err);
+            console.error("CATCH in index.js areUsersFriends", err);
         });
 });
 
@@ -436,7 +436,7 @@ app.post("/send-friend-request/:otherUserId", (req, res) => {
                 res.json({ buttonText: "Cancel Friend Request" });
             })
             .catch((err) => {
-                console.log("CATCH in index.js friendshipRequest", err);
+                console.error("CATCH in index.js friendshipRequest", err);
             });
     } else if (req.body.bt == "Accept Friend Request") {
         db.acceptFriendship(receiver_id, sender_id)
@@ -444,7 +444,7 @@ app.post("/send-friend-request/:otherUserId", (req, res) => {
                 res.json({ buttonText: "End Friendship" });
             })
             .catch((err) => {
-                console.log("CATCH in index.js friendshipRequest", err);
+                console.error("CATCH in index.js friendshipRequest", err);
             });
     } else {
         db.deleteFriendship(receiver_id, sender_id)
@@ -452,7 +452,7 @@ app.post("/send-friend-request/:otherUserId", (req, res) => {
                 res.json({ buttonText: "Send Friend Request" });
             })
             .catch((err) => {
-                console.log("CATCH in index.js deleteFriendship", err);
+                console.error("CATCH in index.js deleteFriendship", err);
             });
     }
 });
@@ -464,7 +464,7 @@ app.get("/get-friends-wannabes", (req, res) => {
             res.json(result);
         })
         .catch((err) => {
-            console.log("CATCH in index.js myFriendsAndWannabes", err);
+            console.error("CATCH in index.js myFriendsAndWannabes", err);
         });
 });
 
@@ -484,8 +484,8 @@ app.get("*", function (req, res) {
 });
 
 //////////////////////// SERVER & SOCKET ////////////////////////
-server.listen(process.env.PORT || 8080, function () {
-    console.log("index.js port 8080 is listening.");
+server.listen(process.env.PORT || 8083, function () {
+    console.log("socialnetwork index.js: port 8083 is listening.");
 });
 
 io.on("connection", (socket) => {

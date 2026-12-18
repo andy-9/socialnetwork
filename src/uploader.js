@@ -45,7 +45,7 @@ export default class Uploader extends React.Component {
                 this.setState({
                     error: true,
                 });
-                console.log(
+                console.error(
                     "CATCH in uploader.js in axios.post uploadImage:",
                     err
                 );

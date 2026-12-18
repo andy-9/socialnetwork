@@ -25,7 +25,7 @@ const s3 = new S3Client({
 
 exports.upload = (req, res, next) => {
     if (!req.file) {
-        console.log("s3.js: req.file isn't there");
+        console.error("s3.js: req.file isn't there");
         return res.sendStatus(500);
     }
 
@@ -39,15 +39,14 @@ exports.upload = (req, res, next) => {
             Body: fs.createReadStream(path),
             ContentType: mimetype,
             ContentLength: size,
-        })
+        }),
     )
         .then(() => {
-            console.log("s3.js: amazon put object complete, everything worked");
             next();
             fs.unlink(path, () => {});
         })
         .catch((err) => {
-            console.log("CATCH in s3.js in upload put object in s3.js:", err);
+            console.error("CATCH in s3.js in upload put object in s3.js:", err);
             res.sendStatus(500);
         });
 };

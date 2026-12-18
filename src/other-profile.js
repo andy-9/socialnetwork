@@ -32,7 +32,7 @@ class OtherProfile extends Component {
                 }
             })
             .catch((err) => {
-                console.log(
+                console.error(
                     "CATCH in other-profile.js in axios.get /api/user/:otherUserId",
                     err
                 );
@@ -44,7 +44,7 @@ class OtherProfile extends Component {
                 this.setState({ data });
             })
             .catch((err) => {
-                console.log(
+                console.error(
                     "CATCH in other-profile.js in axios.get /api/friends-of-friends/:",
                     err
                 );

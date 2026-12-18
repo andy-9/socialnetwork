@@ -37,17 +37,9 @@ export default class Registration extends React.Component {
     // }
 
     handleChange(e) {
-        this.setState(
-            {
-                [e.target.name]: e.target.value,
-            }
-            // () =>
-            //     console.log(
-            //         "registrations.js 'this.state' in handleChange:",
-            //         this.state
-            //     )
-            // console.log in the callback because setState is asynchronous
-        );
+        this.setState({
+            [e.target.name]: e.target.value,
+        });
     }
 
     submit() {

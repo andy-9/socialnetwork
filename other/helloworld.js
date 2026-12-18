@@ -31,9 +31,7 @@ export default class HelloWorld extends React.Component {
         }, 3000);
     }
 
-    // this becomes undefined when we create our own methods, we need to bind it
     handleClick() {
-        console.log("handleClick is running!");
         this.setState({
             first: "animal crossing",
         });
@@ -44,10 +42,7 @@ export default class HelloWorld extends React.Component {
             <div>
                 Hello, {this.state.first} {this.state.last}!
                 <Child first={this.state.first} />
-                {/* prop "first" passed down to Child component
-                "first" on left side could be anything, is the name of the prop */}
                 <p onClick={() => this.handleClick()}>click me!</p>
-                {/* arrow-functions remember "this" --> we can use it in our event handlers (here: handleClick) */}
             </div>
         );
     }
