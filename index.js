@@ -73,9 +73,7 @@ const cookieSessionMiddleware = cookieSession({
 });
 app.use(cookieSessionMiddleware);
 
-io.use(function (socket, next) {
-    cookieSessionMiddleware(socket.request, socket.request.res, next);
-});
+io.engine.use(cookieSessionMiddleware);
 
 app.use(csurf());
 
