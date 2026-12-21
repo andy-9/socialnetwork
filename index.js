@@ -6,7 +6,7 @@ const io = require("socket.io")(server);
 const compression = require("compression");
 const cookieSession = require("cookie-session");
 const csurf = require("csurf");
-const { cryptoRandomString } = require("crypto-random-string");
+const cryptoRandomString = require("crypto-random-string");
 const db = require("./db");
 const { hash, compare } = require("./bc");
 const ses = require("./ses");
@@ -96,23 +96,27 @@ app.post("/register", (req, res) => {
 
     if (first && last && email && password && confirmPassword) {
         if (password.length < 8) {
-            res.json({ success: false, passwordTooShort: true });
+            return res.json({ success: false, passwordTooShort: true });
         }
         if (password != confirmPassword) {
-            res.json({ success: false, errorConfirmPassword: true });
-        } else
-            hash(password)
-                .then((hashedPw) => {
-                    return db.registerUser(first, last, email, hashedPw);
-                })
-                .then((resultId) => {
-                    req.session.userId = resultId;
-                    res.json({ success: true });
-                })
-                .catch((err) => {
-                    res.json({ success: false, error: true });
-                    console.error("CATCH in index.js in post /register:", err);
-                });
+            return res.json({ success: false, errorConfirmPassword: true });
+        }
+
+        hash(password)
+            .then((hashedPw) => {
+                return db.registerUser(first, last, email, hashedPw);
+            })
+            .then((resultId) => {
+                req.session.userId = resultId;
+                res.json({ success: true });
+            })
+            .catch((err) => {
+                if (err && err.code === "23505" && err.constraint === "users_email_key") {
+                    return res.json({ success: false, emailTaken: true });
+                }
+                res.json({ success: false, error: true });
+                console.error("CATCH in index.js in post /register:", err);
+            });
     } else {
         res.json({ success: false, error: true });
     }
@@ -229,48 +233,38 @@ app.post("/bio", (req, res) => {
 
 //////////////////////// RESET START ////////////////////////
 app.post("/password/reset/start", (req, res) => {
-    let secretCode;
     let { email } = req.body;
 
     if (email) {
         db.getHashByEmail(email)
             .then((result) => {
-                if (result) {
-                    secretCode = cryptoRandomString({
-                        length: 6,
-                    });
-
-                    db.addSecretCode(email, secretCode)
-                        .then(() => {
-                            ses.sendEmail(
-                                email,
-                                "Your reset code",
-                                `Your reset code is ${secretCode}. It is valid for 10 minutes.`,
-                            );
-                        })
-                        .then(() => {
-                            res.json({ success: true });
-                        })
-                        .catch((err) => {
-                            res.json({ success: false, error: true });
-                            console.error(
-                                "CATCH in index.js /reset/start addSecretCode:",
-                                err,
-                            );
-                        });
-                } else {
-                    res.json({
+                if (!result) {
+                    return res.json({
                         success: false,
                         falseEmail: true,
                     });
                 }
+
+                const secretCode = cryptoRandomString({
+                    length: 6,
+                });
+
+                return db
+                    .addSecretCode(email, secretCode)
+                    .then(() => {
+                        return ses.sendEmail(
+                            email,
+                            "Your reset code",
+                            `Your reset code is ${secretCode}. It is valid for 10 minutes.`,
+                        );
+                    })
+                    .then(() => {
+                        res.json({ success: true });
+                    });
             })
             .catch((err) => {
-                res.json({ success: false, falseEmail: true });
-                console.error(
-                    "CATCH in index.js /reset/start getHashByEmail, mail-address not in database",
-                    err,
-                );
+                res.json({ success: false, error: true });
+                console.error("CATCH in index.js /password/reset/start:", err);
             });
     } else {
         res.json({ success: false, error: true });
@@ -281,57 +275,38 @@ app.post("/password/reset/start", (req, res) => {
 app.post("/password/reset/verify", (req, res) => {
     let { email, code, password, confirmPassword } = req.body;
 
-    if (password.length < 8) {
-        res.json({ success: false, passwordTooShort: true });
-    } else if (code && password && confirmPassword) {
-        if (password != confirmPassword) {
-            res.json({ success: false, errorConfirmPassword: true });
-        } else
-            db.getSecretCode(email)
-                .then((databaseCode) => {
-                    if (code == databaseCode) {
-                        hash(password)
-                            .then((hashedPw) => {
-                                db.updatePassword(email, hashedPw)
-                                    .then(() => {
-                                        res.json({ success: true });
-                                    })
-                                    .catch((err) => {
-                                        res.json({
-                                            success: false,
-                                            error: true,
-                                        });
-                                        console.error(
-                                            "CATCH in index.js /reset/verify updatePassword, comparing codes successful, but update didn't work",
-                                            err,
-                                        );
-                                    });
-                            })
-                            .catch((err) => {
-                                console.error(
-                                    "CATCH in index.js /reset/verify hash(password)",
-                                    err,
-                                );
-                            });
-                    } else {
-                        res.json({
-                            success: false,
-                            falseCode: true,
-                        });
-                    }
-                })
-                .catch((err) => {
-                    res.json({ success: false, error: true });
-                    console.error(
-                        "CATCH in index.js /reset/verify getSecretCode:",
-                        err,
-                    );
-                });
-    } else if (!code) {
-        res.json({ success: false, falseCode: true });
-    } else {
-        res.json({ success: false, error: true });
+    if (!code) {
+        return res.json({ success: false, falseCode: true });
     }
+    if (!password || !confirmPassword) {
+        return res.json({ success: false, error: true });
+    }
+    if (password.length < 8) {
+        return res.json({ success: false, passwordTooShort: true });
+    }
+    if (password != confirmPassword) {
+        return res.json({ success: false, errorConfirmPassword: true });
+    }
+
+    db.getSecretCode(email)
+        .then((databaseCode) => {
+            if (code != databaseCode) {
+                return res.json({
+                    success: false,
+                    falseCode: true,
+                });
+            }
+
+            return hash(password)
+                .then((hashedPw) => db.updatePassword(email, hashedPw))
+                .then(() => {
+                    res.json({ success: true });
+                });
+        })
+        .catch((err) => {
+            res.json({ success: false, error: true });
+            console.error("CATCH in index.js /password/reset/verify:", err);
+        });
 });
 
 //////////////////////// FIND PEOPLE ////////////////////////

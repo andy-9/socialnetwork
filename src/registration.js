@@ -9,6 +9,7 @@ export default class Registration extends React.Component {
             error: false,
             passwordTooShort: false,
             errorConfirmPassword: false,
+            emailTaken: false,
         };
     }
 
@@ -49,18 +50,30 @@ export default class Registration extends React.Component {
                 if (data.success) {
                     this.setState({
                         error: false,
+                        passwordTooShort: false,
+                        errorConfirmPassword: false,
+                        emailTaken: false,
                     });
                     location.replace("/");
                 } else if (data.passwordTooShort) {
                     this.setState({
                         passwordTooShort: true,
                         errorConfirmPassword: false,
+                        emailTaken: false,
                         error: false,
                     });
                 } else if (data.errorConfirmPassword) {
                     this.setState({
                         errorConfirmPassword: true,
                         passwordTooShort: false,
+                        emailTaken: false,
+                        error: false,
+                    });
+                } else if (data.emailTaken) {
+                    this.setState({
+                        emailTaken: true,
+                        passwordTooShort: false,
+                        errorConfirmPassword: false,
                         error: false,
                     });
                 } else {
@@ -68,6 +81,7 @@ export default class Registration extends React.Component {
                         error: true,
                         errorConfirmPassword: false,
                         passwordTooShort: false,
+                        emailTaken: false,
                     });
                 }
             })
@@ -76,6 +90,7 @@ export default class Registration extends React.Component {
                     error: true,
                     errorConfirmPassword: false,
                     passwordTooShort: false,
+                    emailTaken: false,
                 });
             });
     }
@@ -171,6 +186,13 @@ export default class Registration extends React.Component {
 
                     {this.state.errorConfirmPassword && (
                         <h5>Your second password does not match your first.</h5>
+                    )}
+                    {this.state.emailTaken && (
+                        <h5>
+                            This email address is already registered. Please
+                            <Link to="/reset"> reset your password</Link> or use a
+                            different email address.
+                        </h5>
                     )}
                     {this.state.error && (
                         <h5>

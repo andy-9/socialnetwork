@@ -18,6 +18,7 @@ module.exports.registerUser = (first, last, email, password) => {
         })
         .catch((err) => {
             console.error("CATCH in db.js in registerUser:", err);
+            throw err;
         });
 };
 
@@ -36,6 +37,7 @@ module.exports.getHashByEmail = (email) => {
         })
         .catch((err) => {
             console.error("CATCH in db.js in getHashByEmail:", err);
+            throw err;
         });
 };
 
@@ -92,6 +94,7 @@ module.exports.addSecretCode = (email, code) => {
         })
         .catch((err) => {
             console.error("CATCH in db.js in addSecretCode:", err);
+            throw err;
         });
 };
 
@@ -107,10 +110,12 @@ module.exports.getSecretCode = (email) => {
             [email]
         )
         .then((result) => {
-            return result.rows[0].code;
+            // No code found (e.g. expired) is not a database error.
+            return result.rows[0] ? result.rows[0].code : undefined;
         })
         .catch((err) => {
             console.error("CATCH in db.js in getSecretCode:", err);
+            throw err;
         });
 };
 
@@ -124,6 +129,7 @@ module.exports.updatePassword = (email, password) => {
         )
         .catch((err) => {
             console.error("CATCH in db.js in updatePassword:", err);
+            throw err;
         });
 };
 
