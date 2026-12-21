@@ -48,7 +48,7 @@ jobs:
   deploy:
     name: Deploy to Uberspace
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.UBERSPACE_DEPLOY_ENABLED == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

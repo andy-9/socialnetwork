@@ -92,8 +92,8 @@ Create `secrets.js` in the repository root if you prefer local file-based secret
 
 ```js
 module.exports = {
-    AWS_KEY: "your-access-key",
-    AWS_SECRET: "your-secret-key",
+  AWS_KEY: "your-access-key",
+  AWS_SECRET: "your-secret-key",
 };
 ```
 
@@ -245,8 +245,8 @@ If you want profile uploads and password reset emails to work, create `secrets.j
 
 ```js
 module.exports = {
-    AWS_KEY: "your-access-key",
-    AWS_SECRET: "your-secret-key",
+  AWS_KEY: "your-access-key",
+  AWS_SECRET: "your-secret-key",
 };
 ```
 
@@ -307,8 +307,6 @@ npm test
 
 GitHub Actions runs on pushes and pull requests to `main`. The CI job uses Node.js 22 to install from the lockfile, check JavaScript syntax, build the client bundle, run Jest, and audit production dependencies. CodeQL, dependency review, and weekly Dependabot updates are also configured.
 
-The Uberspace deploy job is intentionally opt-in until the server is ready. Once the setup below is complete, set the repository Actions variable `UBERSPACE_DEPLOY_ENABLED` to `true` to deploy on pushes to `main` (and when manually run from `main`).
-
 ## Uberspace deployment setup
 
 The workflow expects the Uberspace account `andy` on `leo.uberspace.de` by default, with the application at `/home/andy/code/socialnetwork`, service name `socialnetwork`, and app port `8083`. Change these under **Settings → Secrets and variables → Actions → Variables** if your account, server, or chosen port differs:
@@ -329,27 +327,27 @@ Before enabling deployments, prepare Uberspace once:
 3. Create `/home/andy/code/socialnetwork`, then place an initial copy of the app there (for example, `git clone https://github.com/andy-9/socialnetwork.git /home/andy/code/socialnetwork` followed by `cd ~/code/socialnetwork && npm ci --omit=dev`). This initial copy is needed before the Supervisor service can start; subsequent updates are handled by GitHub Actions.
 4. Create `~/etc/services.d/socialnetwork.ini` for the Supervisor service. For example (replace the database URL with the actual credentials and connection details):
 
-    ```ini
-    [program:socialnetwork]
-    directory=/home/andy/code/socialnetwork
-    command=npm start
-    autostart=true
-    autorestart=true
-    environment=NODE_ENV="production",PORT="8083",DATABASE_URL="postgres://DB_USER:DB_PASSWORD@localhost:5432/socialnetwork"
-    ```
+   ```ini
+   [program:socialnetwork]
+   directory=/home/andy/code/socialnetwork
+   command=npm start
+   autostart=true
+   autorestart=true
+   environment=NODE_ENV="production",PORT="8083",DATABASE_URL="postgres://DB_USER:DB_PASSWORD@localhost:5432/socialnetwork"
+   ```
 
-    Add `AWS_KEY` and `AWS_SECRET` to the `environment` line if profile uploads and password-reset emails should work. Keep credentials on the server; do not commit them, and protect the service file with `chmod 600 ~/etc/services.d/socialnetwork.ini`. Activate the service with `supervisorctl reread` and `supervisorctl update`, and verify it is running with `supervisorctl status socialnetwork`.
+   Add `AWS_KEY` and `AWS_SECRET` to the `environment` line if profile uploads and password-reset emails should work. Keep credentials on the server; do not commit them, and protect the service file with `chmod 600 ~/etc/services.d/socialnetwork.ini`. Activate the service with `supervisorctl reread` and `supervisorctl update`, and verify it is running with `supervisorctl status socialnetwork`.
 
 5. Configure the web backend to forward your chosen domain/path to port `8083`, for example `uberspace web backend set / --http --port 8083` for the default domain root. The app uses Socket.IO, which Uberspace web backends support.
 6. Add a dedicated SSH public key to the Uberspace account's `authorized_keys`. Store the matching private key as the GitHub repository Actions secret `UBERSPACE_SSH_KEY`. For example:
 
-    ```sh
-    ssh-keygen -t ed25519 -C "github-actions-socialnetwork" -f ~/.ssh/uberspace_socialnetwork -N ""
-    ssh-copy-id -i ~/.ssh/uberspace_socialnetwork.pub andy@leo.uberspace.de
-    gh secret set UBERSPACE_SSH_KEY --repo andy-9/socialnetwork < ~/.ssh/uberspace_socialnetwork
-    ```
+   ```sh
+   ssh-keygen -t ed25519 -C "github-actions-socialnetwork" -f ~/.ssh/uberspace_socialnetwork -N ""
+   ssh-copy-id -i ~/.ssh/uberspace_socialnetwork.pub andy@leo.uberspace.de
+   gh secret set UBERSPACE_SSH_KEY --repo andy-9/socialnetwork < ~/.ssh/uberspace_socialnetwork
+   ```
 
-7. Once the initial app copy, database, Supervisor service, web backend, and GitHub key are ready, set `UBERSPACE_DEPLOY_ENABLED=true`. Each deployment syncs the built bundle, installs production dependencies, creates `uploads/`, restarts (or starts) the service, and checks that `/welcome` responds on the configured app port.
+7. Each deployment syncs the built bundle, installs production dependencies, creates `uploads/`, restarts (or starts) the service, and checks that `/welcome` responds on the configured app port.
 
 The deployment excludes `.env`, `secrets.js`, `secrets.json`, `uploads/`, and `node_modules/` from syncing so server credentials and uploaded files are not overwritten. The workflow loads the Node selection from the Uberspace shell profile for its non-interactive SSH command.
 
