@@ -585,6 +585,51 @@ label:hover {
     margin-top: 5%;
 }
 
+.button-uploader:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.selected-file {
+    margin: 8px 10px;
+    padding: 8px 10px;
+    font-size: 15px;
+    color: #333;
+    background-color: rgba(255, 255, 255, 0.75);
+    border: 1px solid #b9d8c7;
+    border-radius: 6px;
+    word-break: break-word;
+}
+
+.selected-file-label {
+    color: #666;
+}
+
+.selected-file-name {
+    font-weight: bold;
+}
+
+.selected-file-size {
+    margin-left: 6px;
+    color: #666;
+    white-space: nowrap;
+}
+
+.selected-file-too-large {
+    border-color: #d88;
+    background-color: rgba(255, 235, 235, 0.9);
+}
+
+.upload-warning {
+    margin: 8px 10px;
+    padding: 8px 10px;
+    font-size: 14px;
+    color: #8a1f1f;
+    background-color: rgba(255, 235, 235, 0.95);
+    border: 1px solid #d88;
+    border-radius: 6px;
+}
+
 /* ////////////////////// FOOTER ////////////////////// */
 footer {
     background-color: rgb(128, 128, 128, 0.8);

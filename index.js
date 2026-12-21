@@ -7,7 +7,6 @@ const compression = require("compression");
 const cookieSession = require("cookie-session");
 const csurf = require("csurf");
 const { cryptoRandomString } = require("crypto-random-string");
-const config = require("./config");
 const db = require("./db");
 const { hash, compare } = require("./bc");
 const ses = require("./ses");
@@ -182,7 +181,7 @@ app.get("/user", (req, res) => {
 //////////////////////// UPLOADER ////////////////////////
 app.post("/imgupload", uploader.single("file"), s3.upload, (req, res) => {
     let filename = req.file.filename;
-    let img_url = config.s3Url + filename;
+    let img_url = "/media/" + filename;
 
     if (req.file) {
         db.addUserPic(req.session.userId, img_url)
@@ -203,6 +202,14 @@ app.post("/imgupload", uploader.single("file"), s3.upload, (req, res) => {
             success: false,
         });
     }
+});
+
+//////////////////////// MEDIA (S3 proxy) ////////////////////////
+app.get("/media/:key", (req, res) => {
+    if (!req.session.userId) {
+        return res.sendStatus(401);
+    }
+    s3.download(req, res);
 });
 
 //////////////////////// BIO ////////////////////////

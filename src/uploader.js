@@ -25,13 +25,28 @@ export default class Uploader extends React.Component {
     }
 
     handleChange(e) {
+        const file = e.target.files[0];
+        if (!file) {
+            this.setState({ file: null, fileTooLarge: false, error: false });
+            return;
+        }
+        const maxSize = 2 * 1024 * 1024;
         this.setState({
-            file: e.target.files[0],
+            file: file,
+            fileTooLarge: file.size > maxSize,
+            error: false,
         });
     }
 
     uploadImage() {
         var each = this;
+        if (!this.state.file) {
+            this.setState({ error: true });
+            return;
+        }
+        if (this.state.fileTooLarge) {
+            return;
+        }
         var formData = new FormData();
         formData.append("file", this.state.file);
 
@@ -82,15 +97,29 @@ export default class Uploader extends React.Component {
                         accept="image/*"
                     />
                 </div>
-                {this.state.error && (
-                    <h5>
-                        Something went wrong. Please try again. The max.
-                        file-size is 2 MB.
-                    </h5>
+                {this.state.file && (
+                    <p className={`selected-file center ${this.state.fileTooLarge ? "selected-file-too-large" : ""}`}>
+                        <span className="selected-file-label">Selected:</span>{" "}
+                        <span className="selected-file-name">{this.state.file.name}</span>
+                        <span className="selected-file-size">
+                            ({(this.state.file.size / 1024 / 1024).toFixed(2)} MB)
+                        </span>
+                    </p>
+                )}
+                {this.state.fileTooLarge && (
+                    <p className="upload-warning center">
+                        File is too large (max. 2 MB). Please choose a smaller image.
+                    </p>
+                )}
+                {this.state.error && !this.state.fileTooLarge && (
+                    <p className="upload-warning center">
+                        Something went wrong. Please try again.
+                    </p>
                 )}
                 <button
                     className="button-uploader"
                     onClick={() => this.uploadImage()}
+                    disabled={!this.state.file || this.state.fileTooLarge}
                 >
                     upload
                 </button>

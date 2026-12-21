@@ -370,5 +370,5 @@ If you override `UBERSPACE_APP_PORT`, also change `PORT` in the Supervisor servi
 
 - Profile uploads write temporarily to `uploads\` before being sent to S3
 - Password reset depends on a verified SES sender and valid AWS credentials
-- The S3 URL currently assumes the `spicedling` bucket URL defined in `config.json`
-- S3 is configured for `us-east-1`, while SES is configured for `eu-west-1`, because AWS services and verified resources can live in different regions
+- Uploaded images are stored in the private S3 bucket configured in `s3.js` and served to logged-in users via the app's `/media/:key` proxy route
+- S3 and SES are configured for `eu-central-1`.
