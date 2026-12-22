@@ -47,7 +47,7 @@ The app supports the full user flow from anonymous visitor to logged-in communit
 ### AWS integrations
 
 - Amazon S3 for uploaded profile images
-- Amazon SES for password-reset emails
+- Amazon SES for password-reset emails and new-registration notifications
 - AWS SDK for JavaScript v3 (`@aws-sdk/client-s3` and `@aws-sdk/client-ses`)
 
 ## Recent modernization changes
@@ -78,13 +78,14 @@ The app reads secrets from environment variables in production. For local develo
 
 ### Required environment variables
 
-| Variable       | Purpose                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL` | PostgreSQL connection string. If omitted, the app falls back to `postgres:postgres:postgres@localhost:5432/socialnetwork` as defined in `db.js`. |
-| `AWS_KEY`      | AWS access key for S3 and SES                                                                                                                    |
-| `AWS_SECRET`   | AWS secret access key for S3 and SES                                                                                                             |
-| `PORT`         | Optional Express port. Defaults to `8083`                                                                                                        |
-| `NODE_ENV`     | Optional runtime mode. Development defaults to proxying `bundle.js`; production serves the generated bundle directly                             |
+| Variable                         | Purpose                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                   | PostgreSQL connection string. If omitted, the app falls back to `postgres:postgres:postgres@localhost:5432/socialnetwork` as defined in `db.js`. |
+| `AWS_KEY`                        | AWS access key for S3 and SES                                                                                                                    |
+| `AWS_SECRET`                     | AWS secret access key for S3 and SES                                                                                                             |
+| `REGISTRATION_NOTIFICATION_EMAIL` | Optional override for the new-registration notification inbox. Defaults to `info@andreashechler.com`.                                            |
+| `PORT`                           | Optional Express port. Defaults to `8083`                                                                                                        |
+| `NODE_ENV`                       | Optional runtime mode. Development defaults to proxying `bundle.js`; production serves the generated bundle directly                             |
 
 ### Optional local `secrets.js`
 
@@ -94,6 +95,7 @@ Create `secrets.js` in the repository root if you prefer local file-based secret
 module.exports = {
   AWS_KEY: "your-access-key",
   AWS_SECRET: "your-secret-key",
+  REGISTRATION_NOTIFICATION_EMAIL: "you@example.com",
 };
 ```
 
@@ -103,7 +105,7 @@ You can create these credentials as an IAM access key pair in AWS. In practice, 
 - a deployment platform's configured environment variables
 - a local, untracked `secrets.js` file
 
-The app uses the same key pair for both S3 and SES.
+The app uses the same key pair for both S3 and SES. New-registration alerts go to `info@andreashechler.com` by default; set `REGISTRATION_NOTIFICATION_EMAIL` to override that inbox. The SES sender must be authorized to send to the recipient (and the recipient must be verified if your SES account is still in its sandbox).
 
 ## Database setup
 
@@ -239,18 +241,19 @@ psql -d socialnetwork -f sql\chat.sql
 
 This creates the tables and inserts seed users.
 
-### 6. Configure AWS only if you need uploads and reset emails
+### 6. Configure AWS only if you need uploads and email
 
-If you want profile uploads and password reset emails to work, create `secrets.js` in the repo root:
+If you want profile uploads, password reset emails, and registration notifications to work, create `secrets.js` in the repo root:
 
 ```js
 module.exports = {
   AWS_KEY: "your-access-key",
   AWS_SECRET: "your-secret-key",
+  REGISTRATION_NOTIFICATION_EMAIL: "you@example.com",
 };
 ```
 
-If you do not configure AWS, the app can still start, but image uploads and reset emails will not work correctly end-to-end.
+If you do not configure AWS, the app can still start, but image uploads and emails will not work correctly end-to-end. You can override the default notification recipient with the `REGISTRATION_NOTIFICATION_EMAIL` environment variable or in `secrets.js`.
 
 ### 7. Build the frontend bundle
 
@@ -336,7 +339,7 @@ Before enabling deployments, prepare Uberspace once:
    environment=NODE_ENV="production",PORT="8083",DATABASE_URL="postgres://DB_USER:DB_PASSWORD@localhost:5432/socialnetwork"
    ```
 
-   Add `AWS_KEY` and `AWS_SECRET` to the `environment` line if profile uploads and password-reset emails should work. Keep credentials on the server; do not commit them, and protect the service file with `chmod 600 ~/etc/services.d/socialnetwork.ini`. Activate the service with `supervisorctl reread` and `supervisorctl update`, and verify it is running with `supervisorctl status socialnetwork`.
+   Add `AWS_KEY` and `AWS_SECRET` to the `environment` line if uploads, password-reset emails, and registration notifications should work. Set `REGISTRATION_NOTIFICATION_EMAIL` there only if you want to override the default notification inbox. Keep credentials on the server; do not commit them, and protect the service file with `chmod 600 ~/etc/services.d/socialnetwork.ini`. Activate the service with `supervisorctl reread` and `supervisorctl update`, and verify it is running with `supervisorctl status socialnetwork`.
 
 5. Configure the web backend to forward your chosen domain/path to port `8083`, for example `uberspace web backend set / --http --port 8083` for the default domain root. The app uses Socket.IO, which Uberspace web backends support.
 6. Add a dedicated SSH public key to the Uberspace account's `authorized_keys`. Store the matching private key as the GitHub repository Actions secret `UBERSPACE_SSH_KEY`. For example:
@@ -369,6 +372,6 @@ If you override `UBERSPACE_APP_PORT`, also change `PORT` in the Supervisor servi
 ## Notes
 
 - Profile uploads write temporarily to `uploads\` before being sent to S3
-- Password reset depends on a verified SES sender and valid AWS credentials
+- Password reset and registration notifications depend on a verified SES sender and valid AWS credentials
 - Uploaded images are stored in the private S3 bucket configured in `s3.js` and served to logged-in users via the app's `/media/:key` proxy route
 - S3 and SES are configured for `eu-central-1`.

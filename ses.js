@@ -42,3 +42,23 @@ exports.sendEmail = (to, subject, text) => {
     }),
   );
 };
+
+exports.sendRegistrationNotification = (first, last, email, userId) => {
+  const to =
+    secrets.REGISTRATION_NOTIFICATION_EMAIL ||
+    process.env.REGISTRATION_NOTIFICATION_EMAIL ||
+    "info@andreashechler.com";
+
+  if (!to) {
+    console.warn(
+      "REGISTRATION_NOTIFICATION_EMAIL is not configured; skipping registration notification.",
+    );
+    return Promise.resolve();
+  }
+
+  return exports.sendEmail(
+    to,
+    "New Kite.Inc registration",
+    `A new user has registered for Kite.Inc.\n\nName: ${first} ${last}\nEmail: ${email}\nUser ID: ${userId}`,
+  );
+};

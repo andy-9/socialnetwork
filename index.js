@@ -108,7 +108,17 @@ app.post("/register", (req, res) => {
             })
             .then((resultId) => {
                 req.session.userId = resultId;
-                res.json({ success: true });
+                return ses
+                    .sendRegistrationNotification(first, last, email, resultId)
+                    .catch((err) => {
+                        console.error(
+                            "Could not send new-registration notification:",
+                            err,
+                        );
+                    })
+                    .then(() => {
+                        res.json({ success: true });
+                    });
             })
             .catch((err) => {
                 if (err && err.code === "23505" && err.constraint === "users_email_key") {
@@ -363,22 +373,13 @@ app.get("/api/friends-of-friends/:id", (req, res) => {
     const receiver_id = req.params.id;
     const sender_id = req.session.userId;
 
-    db.areUsersFriends(receiver_id, sender_id)
+    db.getFriendsInfo(receiver_id, sender_id)
         .then((result) => {
-            db.getFriendsInfo(receiver_id, sender_id)
-                .then((result) => {
-                    res.json(result);
-                })
-                .catch((err) => {
-                    console.error(
-                        "CATCH in index.js /api/friends-of-friends/:id getFriendsInfo:",
-                        err,
-                    );
-                });
+            res.json(result);
         })
         .catch((err) => {
             console.error(
-                "CATCH in index.js /api/friends-of-friends/:id areUsersFriends:",
+                "CATCH in index.js /api/friends-of-friends/:id getFriendsInfo:",
                 err,
             );
         });
